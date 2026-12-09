@@ -142,11 +142,12 @@ section.view{padding-top:12px}
     </div>
     <div id="juego">
       <div class="controls">
-        <div class="row" role="group" aria-label="Mazo">
-          <div class="lbl">Mazo</div>
-          <button class="chip" data-mazo="previa" aria-pressed="true" id="m-previa">Previa</button>
-          <button class="chip" data-mazo="accion" aria-pressed="false" id="m-accion">Acción</button>
-          <button class="chip" data-mazo="todo" aria-pressed="false" id="m-todo">Sorpresa total</button>
+        <div class="row" role="group" aria-label="Tipos de carta">
+          <div class="lbl">Tipos</div>
+          <button class="chip" data-tipo="Pregunta" aria-pressed="true" id="t-pregunta">Pregunta</button>
+          <button class="chip" data-tipo="Reto" aria-pressed="true" id="t-reto">Reto</button>
+          <button class="chip" data-tipo="Roleplay" aria-pressed="true" id="t-roleplay">Roleplay</button>
+          <button class="chip" data-tipo="Comodín" aria-pressed="true" id="t-comodin">Comodín</button>
         </div>
         <div class="row" role="group" aria-label="Intensidad">
           <div class="lbl">Intensidad</div>
@@ -154,7 +155,6 @@ section.view{padding-top:12px}
           <button class="chip lv" data-lv="2" aria-pressed="true" style="--lc:var(--l2)" id="l2">2 · Caliente</button>
           <button class="chip lv" data-lv="3" aria-pressed="false" style="--lc:var(--l3)" id="l3">3 · Sin frenos</button>
         </div>
-        <div class="row" role="group" aria-label="Categorías" id="cats"></div>
       </div>
       <div class="stage">
         <article class="card" id="card" aria-live="polite">
@@ -175,22 +175,15 @@ section.view{padding-top:12px}
   <section class="view" id="v-cartas" hidden>
     <div class="prose">
       <h1>Cartas</h1>
-      <p id="cartas-resumen">Todas las cartas del juego, guardadas en tu hoja de Google y ordenadas de menor a mayor nivel.</p>
+      <p id="cartas-resumen">Todas las cartas del juego, guardadas en tu hoja de Google.</p>
 
       <form class="form" id="f-add">
         <label for="f-text">Nueva carta
           <textarea id="f-text" maxlength="300" placeholder="Escribe el reto o la pregunta…" required></textarea>
         </label>
-        <label for="f-cat">Categoría
-          <select id="f-cat" class="fsel"></select>
-        </label>
-        <div class="row" role="group" aria-label="Mazo de la carta" id="f-mazo">
-          <button type="button" class="chip" data-fm="previa" aria-pressed="false" id="fm-previa">Mazo Previa</button>
-          <button type="button" class="chip" data-fm="accion" aria-pressed="true" id="fm-accion">Mazo Acción</button>
-        </div>
         <label for="f-tipo">Tipo
           <select id="f-tipo" class="fsel">
-            <option>Reto</option><option>Pregunta</option><option>Roleplay</option><option>Ritual</option><option>Comodín</option>
+            <option>Reto</option><option>Pregunta</option><option>Roleplay</option><option>Comodín</option>
           </select>
         </label>
         <div class="row" role="group" aria-label="Nivel de la carta">
@@ -238,26 +231,17 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const nCartas=n=>n===1?'1 carta':n+' cartas';
 
-/* Categorías: el nombre es el mismo que aparece en la columna "categoria" de la hoja */
-const CATS=[
-  {nombre:'Rituales para empezar',mazo:'previa',emoji:'🕯️'},
-  {nombre:'Romper el hielo',mazo:'previa',emoji:'🌶️'},
-  {nombre:'Conexión emocional',mazo:'previa',emoji:'💞'},
-  {nombre:'Subir la temperatura',mazo:'accion',emoji:'🔥'},
-  {nombre:'Fantasías y roleplay',mazo:'accion',emoji:'💭'},
-  {nombre:'Modo sorpresa',mazo:'accion',emoji:'🎲'},
-  {nombre:'Vuestras cartas',mazo:null,emoji:'✍️'}
-];
-const catInfo=n=>CATS.find(c=>c.nombre===n)||{nombre:n,mazo:null,emoji:'✦'};
+const TIPOS=['Pregunta','Reto','Roleplay','Comodín'];
+const NIVEL=['','Suave','Caliente','Sin frenos'];
 const LVC=['','var(--l1)','var(--l2)','var(--l3)'];
 
 /* ---------- almacenamiento ---------- */
 const KCARTAS='noches-deseo-cartas', KCFG='noches-deseo-hoja';
 const leerLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}};
 const escribirLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
-let cartas=leerLS(KCARTAS,[]); if(!Array.isArray(cartas))cartas=[];
+const norm=c=>({id:String(c.id),tipo:TIPOS.includes(c.tipo)?c.tipo:'Reto',nivel:Math.min(3,Math.max(1,+c.nivel||1)),texto:String(c.texto)});
+let cartas=leerLS(KCARTAS,[]); cartas=Array.isArray(cartas)?cartas.filter(c=>c&&c.texto).map(norm):[];
 let cfg=leerLS(KCFG,null);
-const norm=c=>({id:String(c.id),mazo:c.mazo==='previa'?'previa':'accion',categoria:String(c.categoria||'Vuestras cartas'),nivel:Math.min(3,Math.max(1,+c.nivel||1)),tipo:String(c.tipo||'Reto'),texto:String(c.texto)});
 async function api(accion,extra={}){
   if(!cfg) throw new Error('Sin conectar');
   const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -279,15 +263,15 @@ tabs.forEach(t=>t.onclick=()=>show(t.dataset.v));
 $('ir-cartas').onclick=()=>{show('cartas');$('conexion').scrollIntoView({behavior:'smooth'});};
 
 /* ---------- juego ---------- */
-let mazo='previa', niveles=new Set([1,2]), pila=[], usadas=0, turno=0, pausaVista=false, catsOff=new Set();
+let tipos=new Set(TIPOS), niveles=new Set([1,2]), pila=[], usadas=0, turno=0, pausaVista=false;
 
 function filtradas(){
-  return cartas.filter(c=>(mazo==='todo'||c.mazo===mazo) && niveles.has(c.nivel) && !catsOff.has(c.categoria));
+  return cartas.filter(c=>tipos.has(c.tipo) && niveles.has(c.nivel));
 }
 function barajar(){
   pila=filtradas();
   for(let i=pila.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pila[i],pila[j]]=[pila[j],pila[i]];}
-  if(mazo==='previa' && !pausaVista){
+  if(!pausaVista){
     const i=pila.findIndex(c=>c.texto.startsWith('Acordad vuestra palabra de pausa'));
     if(i>0) pila.unshift(pila.splice(i,1)[0]);
     if(i>=0) pausaVista=true;
@@ -295,18 +279,17 @@ function barajar(){
   usadas=0;
 }
 function pinta(c){
-  const cat=catInfo(c.categoria);
   $('card').style.setProperty('--lc',LVC[c.nivel]);
-  $('c-cat').textContent=cat.emoji+' '+cat.nombre;
+  $('c-cat').textContent=c.tipo;
   $('c-lvl').innerHTML=[1,2,3].map(n=>`<i class="${n<=c.nivel?'on':''}"></i>`).join('');
-  $('c-type').textContent=c.tipo;
+  $('c-type').textContent=NIVEL[c.nivel];
   $('c-text').textContent=c.texto;
   $('c-count').textContent=`${usadas} / ${usadas+pila.length}`;
   $('c-turn').textContent=turno%2===0?'A':'B';
 }
 function vacio(){
   $('c-cat').textContent='';$('c-lvl').innerHTML='';$('c-type').textContent='Sin cartas';
-  $('c-text').textContent='No hay cartas con este mazo, intensidad y categorías. Activa algún nivel o categoría más.';$('c-count').textContent='';
+  $('c-text').textContent='No hay cartas con estos tipos y niveles. Activa alguno más.';$('c-count').textContent='';
 }
 function siguiente(animar=true){
   if(!pila.length){barajar(); if(!pila.length){vacio();return;}}
@@ -314,27 +297,11 @@ function siguiente(animar=true){
   if(!animar)return go();
   $('card').classList.add('flip');setTimeout(go,220);
 }
-function catsDelMazo(){
-  const usadasCat=new Set(cartas.filter(c=>mazo==='todo'||c.mazo===mazo).map(c=>c.categoria));
-  const orden=CATS.map(c=>c.nombre).filter(n=>usadasCat.has(n));
-  usadasCat.forEach(n=>{if(!orden.includes(n))orden.push(n);});
-  return orden;
-}
-function pintaCats(){
-  const box=$('cats');
-  box.innerHTML='<div class="lbl">Categorías</div>'+catsDelMazo().map((n,i)=>{const c=catInfo(n);
-    return `<button class="chip" data-cat="${esc(n)}" aria-pressed="${!catsOff.has(n)}" id="cat-${i}">${c.emoji} ${esc(n)}</button>`;}).join('');
-  box.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
-    const k=b.dataset.cat; catsOff.has(k)?catsOff.delete(k):catsOff.add(k);
-    b.setAttribute('aria-pressed',!catsOff.has(k)); barajar(); siguiente();
-  });
-}
-function syncLv(){document.querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',niveles.has(+x.dataset.lv)));}
-document.querySelectorAll('[data-mazo]').forEach(b=>b.onclick=()=>{
-  mazo=b.dataset.mazo;document.querySelectorAll('[data-mazo]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  niveles=new Set(mazo==='accion'?[2,3]:mazo==='previa'?[1,2]:[1,2,3]);
-  catsOff=new Set();pintaCats();syncLv();barajar();siguiente();
+document.querySelectorAll('[data-tipo]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.tipo; tipos.has(k)?tipos.delete(k):tipos.add(k);
+  b.setAttribute('aria-pressed',tipos.has(k)); barajar(); siguiente();
 });
+function syncLv(){document.querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',niveles.has(+x.dataset.lv)));}
 document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{
   const n=+b.dataset.lv; niveles.has(n)?niveles.delete(n):niveles.add(n); syncLv(); barajar(); siguiente();
 });
@@ -353,28 +320,21 @@ function refrescarJuego(){
   const hay=cartas.length>0;
   $('sin-cartas').hidden=hay;$('juego').hidden=!hay;
   if(!hay)return;
-  pintaCats();barajar();siguiente(false);
+  barajar();siguiente(false);
 }
 
 /* ---------- pestaña Cartas ---------- */
-let fMazo='accion',fNivel=3;
-$('f-cat').innerHTML=CATS.map(c=>`<option value="${esc(c.nombre)}">${c.emoji} ${esc(c.nombre)}</option>`).join('');
-$('f-cat').value='Vuestras cartas';
-const syncFormMazo=()=>{$('f-mazo').hidden=catInfo($('f-cat').value).mazo!==null;};
-$('f-cat').onchange=syncFormMazo;syncFormMazo();
-document.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{fMazo=b.dataset.fm;document.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+let fNivel=3;
 document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{fNivel=+b.dataset.fl;document.querySelectorAll('[data-fl]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
 
 function pintaLista(){
   const abiertos=new Set([...document.querySelectorAll('.grp[open]')].map(d=>d.dataset.cat));
-  const grupos=new Map();
-  cartas.forEach((c,i)=>{if(!grupos.has(c.categoria))grupos.set(c.categoria,[]);grupos.get(c.categoria).push([c,i]);});
-  const orden=CATS.map(c=>c.nombre).filter(n=>grupos.has(n)).concat([...grupos.keys()].filter(n=>!CATS.some(c=>c.nombre===n)));
-  $('groups').innerHTML=orden.map(n=>{const cat=catInfo(n),lista=grupos.get(n);
-    return `<details class="grp" data-cat="${esc(n)}" ${abiertos.has(n)?'open':''}><summary><span>${cat.emoji} ${esc(n)}</span><small>${nCartas(lista.length)}</small></summary>
-      <ul class="mine">${lista.map(([c,i])=>`<li><p><span class="lvtag" style="--lc:${LVC[c.nivel]}">N${c.nivel}</span>${esc(c.texto)}<small>${esc(c.tipo)} · Mazo ${c.mazo==='previa'?'Previa':'Acción'}</small></p><button class="del" data-del="${i}">Borrar</button></li>`).join('')}</ul></details>`;}).join('');
+  const orden=TIPOS.filter(n=>cartas.some(c=>c.tipo===n));
+  $('groups').innerHTML=orden.map(n=>{const lista=cartas.map((c,i)=>[c,i]).filter(([c])=>c.tipo===n);
+    return `<details class="grp" data-cat="${esc(n)}" ${abiertos.has(n)?'open':''}><summary><span>${esc(n)}</span><small>${nCartas(lista.length)}</small></summary>
+      <ul class="mine">${lista.map(([c,i])=>`<li><p><span class="lvtag" style="--lc:${LVC[c.nivel]}">N${c.nivel}</span>${esc(c.texto)}</p><button class="del" data-del="${i}">Borrar</button></li>`).join('')}</ul></details>`;}).join('');
   $('cartas-resumen').textContent=cartas.length
-    ?`${nCartas(cartas.length)} en total, guardadas en tu hoja de Google y ordenadas de menor a mayor nivel.`
+    ?`${nCartas(cartas.length)} en total, guardadas en tu hoja de Google. Dentro de cada tipo, ordenadas de menor a mayor nivel.`
     :'Todavía no hay cartas en este móvil. Conecta tu hoja de Google más abajo.';
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!b.dataset.ok){b.dataset.ok='1';b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Borrar';}},3000);return;}
@@ -388,10 +348,9 @@ $('f-add').addEventListener('submit',async e=>{
   e.preventDefault();
   const texto=$('f-text').value.trim(); if(!texto)return;
   if(!cfg){aviso('f-msg','Conecta la hoja para poder añadir cartas.',0);return;}
-  const categoria=$('f-cat').value, mz=catInfo(categoria).mazo||fMazo;
   const btn=$('f-add').querySelector('[type=submit]');
   btn.disabled=true;aviso('f-msg','Guardando en la hoja…',0);
-  try{await api('anadir',{cartas:[{categoria,mazo:mz,nivel:fNivel,tipo:$('f-tipo').value,texto}]});}
+  try{await api('anadir',{cartas:[{tipo:$('f-tipo').value,nivel:fNivel,texto}]});}
   catch(err){aviso('f-msg','No se pudo guardar: '+err.message+'. Revisa la conexión.',0);btn.disabled=false;return;}
   btn.disabled=false;$('f-text').value='';pintaLista();refrescarJuego();
   aviso('f-msg',`Añadida. Ya hay ${nCartas(cartas.length)}.`);
