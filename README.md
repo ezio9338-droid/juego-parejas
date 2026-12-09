@@ -1,43 +1,38 @@
 # Noches de Deseo
 
-Juego de cartas para parejas: dos mazos, tres niveles de intensidad, guía de masajes, plan de 4 semanas y cuatro casos de misterio. Las cartas que escribáis vosotros se guardan en una hoja de Google.
+Juego de cartas para parejas: Mazo Previa y Mazo Acción, tres niveles de intensidad, comodines y vuestras propias cartas. Todas las cartas viven en una hoja de Google, ordenadas de menor a mayor nivel.
 
 ## Qué hay en el repositorio
 
 | Archivo | Para qué sirve |
 | --- | --- |
-| `index.html` | La app entera. GitHub Pages la sirve tal cual. |
-| `apps-script/Code.gs` | El script que se pega en la hoja de Google. No lo usa GitHub. |
+| `index.html` | La app. GitHub Pages la sirve tal cual. |
+| `manifest.webmanifest`, `icons/` | Icono y modo pantalla completa al añadirla a la pantalla de inicio. |
+| `apps-script/Code.gs` | El script de la hoja de Google, con las 110 cartas del juego dentro. No lo usa GitHub. |
 
 La dirección del script y la clave **no** están en el repositorio. Se escriben en la app y se guardan solo en el navegador de cada móvil.
 
-## 1. Publicar la app en GitHub Pages
+## 1. GitHub Pages
 
-1. Crea un repositorio nuevo (por ejemplo `noches`) y sube `index.html` y la carpeta `apps-script`.
-2. En el repositorio: **Settings > Pages > Build and deployment**. En *Source* elige **Deploy from a branch**, rama `main`, carpeta `/ (root)`, y guarda.
-3. Al cabo de un minuto la app está en `https://<tu-usuario>.github.io/noches/`.
+En el repositorio: **Settings > Pages**. *Source*: **Deploy from a branch**, rama `main`, carpeta `/ (root)`. La app queda en `https://ezio9338-droid.github.io/juego-parejas/`.
 
-Con una cuenta gratuita de GitHub, Pages solo funciona con repositorios públicos: cualquiera que tenga el enlace puede ver el juego base. La página lleva `noindex` para que no salga en buscadores, y vuestras cartas no son visibles sin la clave.
+## 2. La hoja de Google
 
-## 2. Preparar la hoja de Google
+1. Abre la hoja (o crea una nueva) y ve a **Extensiones > Apps Script**.
+2. Sustituye todo el código por el de `apps-script/Code.gs` y guarda.
+3. Elige la función **instalar** y pulsa **Ejecutar**. Acepta los permisos (si Google avisa de que la app no está verificada: *Configuración avanzada > Ir a… (no seguro)*; es tu propio script). Esto:
+   - crea la clave si no existía y la muestra en el **Registro de ejecución**;
+   - crea la pestaña *Cartas* o convierte la de la versión anterior conservando vuestras cartas;
+   - carga las 110 cartas del juego sin duplicar las que ya estén;
+   - lo ordena todo por nivel (1 → 3; dentro de cada nivel, Previa antes que Acción y por categoría).
+4. Implementa la app web:
+   - **Primera vez:** *Implementar > Nueva implementación > Aplicación web*. Ejecutar como: **Yo**. Quién tiene acceso: **Cualquier usuario**. Copia la URL que termina en `/exec`.
+   - **Si ya estaba implementada:** *Implementar > Gestionar implementaciones*, lápiz, *Versión: Nueva versión*, *Implementar*. La URL no cambia.
 
-1. Crea una hoja de cálculo nueva en Google Drive (por ejemplo *Noches – cartas*).
-2. **Extensiones > Apps Script**. Borra lo que haya y pega el contenido de `apps-script/Code.gs`. Guarda.
-3. En el desplegable de funciones elige **crearClave** y pulsa **Ejecutar**. Acepta los permisos (Google avisará de que la app no está verificada: *Configuración avanzada > Ir a… (no seguro)*; es tu propio script).
-4. Abre el **Registro de ejecución**: pone `Tu clave es: …`. Cópiala. La hoja *Cartas* se crea sola.
-5. **Implementar > Nueva implementación**. Tipo: **Aplicación web**. Ejecutar como: **Yo**. Quién tiene acceso: **Cualquier usuario**. Pulsa *Implementar* y copia la URL que termina en `/exec`.
+Columnas de la pestaña *Cartas*: `id`, `mazo` (`previa` o `accion`), `categoria`, `nivel` (1–3), `tipo`, `texto`, `creada`. Puedes editar cualquier carta directamente en la hoja. Si cambias niveles a mano, usa el menú **Noches de Deseo > Ordenar por nivel**. Si borras cartas del juego y quieres recuperarlas, **Noches de Deseo > Recuperar las cartas del juego que falten**.
 
 ## 3. Conectar la app
 
-1. Abre la app en el móvil y ve a la pestaña **Mías**.
-2. En *Conexión con tu hoja de Google* pega la URL y la clave y pulsa **Conectar**.
-3. Si ya teníais cartas guardadas en ese móvil, se suben a la hoja al conectar.
+En la pestaña **Cartas** de la app, pega la URL `/exec` y la clave y pulsa **Conectar**. Hazlo en los dos móviles. Las cartas quedan guardadas en el móvil, así que el juego funciona aunque no haya conexión; **Actualizar** trae los cambios hechos en la hoja o en el otro móvil.
 
-Haced lo mismo en el móvil de tu pareja: las dos apps leerán y escribirán en la misma hoja. Usad **Actualizar** para traer las cartas que haya añadido el otro.
-
-## Mantenimiento
-
-- **Cambiar el script:** después de editar `Code.gs`, ve a *Implementar > Gestionar implementaciones*, edita la implementación y elige *Nueva versión*. Así la URL no cambia.
-- **Cambiar la clave:** vuelve a ejecutar `crearClave` y conecta de nuevo los móviles con la clave nueva.
-- **Editar cartas a mano:** puedes cambiar el texto, el mazo (`previa` o `accion`) o el nivel (1, 2 o 3) directamente en la hoja. Para añadir filas a mano, rellena también la columna `id` con cualquier texto único.
-- **Añadir a la pantalla de inicio:** en el móvil, abre la app y usa *Compartir > Añadir a pantalla de inicio* (iPhone) o *⋮ > Añadir a pantalla de inicio* (Android).
+Para cambiar la clave, ejecuta `crearClave` en Apps Script y vuelve a conectar los móviles.

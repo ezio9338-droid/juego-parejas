@@ -94,21 +94,6 @@ section.view{padding-top:12px}
 .prose ul,.prose ol{padding-left:1.2em;display:grid;gap:6px}
 .prose em{color:var(--accent)}
 
-/* casos */
-.cases{display:grid;gap:12px}
-details.case{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-details.case summary{list-style:none;cursor:pointer;padding:16px 18px;font-family:var(--display);font-size:23px;font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:center}
-details.case summary::-webkit-details-marker{display:none}
-details.case summary small{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
-.case-body{padding:0 18px 18px;display:grid;gap:14px}
-.case-body h3{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
-.case-body ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
-.clues{list-style:none;padding:0!important;counter-reset:c}
-.clues li{counter-increment:c;background:var(--surface-2);border-radius:12px;padding:12px 14px 12px 44px;position:relative}
-.clues li::before{content:counter(c);position:absolute;left:14px;top:11px;font-family:var(--display);font-size:20px;color:var(--accent);font-weight:600}
-.solution{background:color-mix(in srgb,var(--rose) 18%,var(--surface));border:1px solid var(--rose);border-radius:12px;padding:14px}
-.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted)}
-.intro-case{color:var(--muted);margin-bottom:16px}
 /* vuestras cartas */
 .form{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .form label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:grid;gap:6px}
@@ -127,9 +112,22 @@ details.case summary small{font-family:var(--body);font-size:12px;color:var(--mu
 .msg{font-size:13px;color:var(--accent);min-height:1.2em}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
+<style>
+.tabs-in{grid-template-columns:repeat(2,1fr)!important}
+.fsel{font:500 16px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.grp{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.grp summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary small{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.grp .mine{margin:0 12px 12px}
+.grp .mine li{background:var(--surface-2)}
+.groups{display:grid;gap:10px;margin-top:18px}
+.lvtag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--lc);margin-right:6px}
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;max-width:420px;margin:12px auto}
+.setup p{color:var(--muted)}
+</style>
 </head>
 <body>
-
 <div class="wrap">
   <header>
     <h1 class="brand">Noches de <span>Deseo</span></h1>
@@ -137,57 +135,64 @@ details.case summary small{font-family:var(--body);font-size:12px;color:var(--mu
   </header>
 
   <section class="view" id="v-jugar">
-    <div class="controls">
-      <div class="row" role="group" aria-label="Mazo">
-        <div class="lbl">Mazo</div>
-        <button class="chip" data-mazo="previa" aria-pressed="true" id="m-previa">Previa</button>
-        <button class="chip" data-mazo="accion" aria-pressed="false" id="m-accion">Acción</button>
-        <button class="chip" data-mazo="todo" aria-pressed="false" id="m-todo">Sorpresa total</button>
+    <div id="sin-cartas" class="setup" hidden>
+      <h2 class="card-type" style="margin:0">Faltan las cartas</h2>
+      <p>Las cartas están en tu hoja de Google. Conéctala una vez en este móvil y se quedan guardadas.</p>
+      <button class="btn" id="ir-cartas">Conectar la hoja</button>
+    </div>
+    <div id="juego">
+      <div class="controls">
+        <div class="row" role="group" aria-label="Mazo">
+          <div class="lbl">Mazo</div>
+          <button class="chip" data-mazo="previa" aria-pressed="true" id="m-previa">Previa</button>
+          <button class="chip" data-mazo="accion" aria-pressed="false" id="m-accion">Acción</button>
+          <button class="chip" data-mazo="todo" aria-pressed="false" id="m-todo">Sorpresa total</button>
+        </div>
+        <div class="row" role="group" aria-label="Intensidad">
+          <div class="lbl">Intensidad</div>
+          <button class="chip lv" data-lv="1" aria-pressed="true" style="--lc:var(--l1)" id="l1">1 · Suave</button>
+          <button class="chip lv" data-lv="2" aria-pressed="true" style="--lc:var(--l2)" id="l2">2 · Caliente</button>
+          <button class="chip lv" data-lv="3" aria-pressed="false" style="--lc:var(--l3)" id="l3">3 · Sin frenos</button>
+        </div>
+        <div class="row" role="group" aria-label="Categorías" id="cats"></div>
       </div>
-      <div class="row" role="group" aria-label="Intensidad">
-        <div class="lbl">Intensidad</div>
-        <button class="chip lv" data-lv="1" aria-pressed="true" style="--lc:var(--l1)" id="l1">1 · Suave</button>
-        <button class="chip lv" data-lv="2" aria-pressed="true" style="--lc:var(--l2)" id="l2">2 · Caliente</button>
-        <button class="chip lv" data-lv="3" aria-pressed="false" style="--lc:var(--l3)" id="l3">3 · Sin frenos</button>
+      <div class="stage">
+        <article class="card" id="card" aria-live="polite">
+          <div class="card-top"><span id="c-cat"></span><span class="lvl" id="c-lvl"></span></div>
+          <div class="card-type" id="c-type"></div>
+          <p class="card-text" id="c-text"></p>
+          <div class="card-foot"><span id="c-count"></span><span>Turno: <b id="c-turn">A</b></span></div>
+        </article>
       </div>
-      <div class="row" role="group" aria-label="Categorías" id="cats"></div>
+      <div class="actions">
+        <button class="btn" id="next">Siguiente carta</button>
+        <button class="btn ghost" id="timer">⏱ 1 min</button>
+      </div>
+      <p class="note">Por turnos: quien lee, propone; la carta la cumple el otro. Palabra de pausa siempre activa: cualquiera puede saltar una carta sin dar explicaciones.</p>
     </div>
-
-    <div class="stage">
-      <article class="card" id="card" aria-live="polite">
-        <div class="card-top"><span id="c-cat"></span><span class="lvl" id="c-lvl"></span></div>
-        <div class="card-type" id="c-type"></div>
-        <p class="card-text" id="c-text"></p>
-        <div class="card-foot"><span id="c-count"></span><span>Turno: <b id="c-turn">A</b></span></div>
-      </article>
-    </div>
-    <div class="actions">
-      <button class="btn" id="next">Siguiente carta</button>
-      <button class="btn ghost" id="timer">⏱ 1 min</button>
-    </div>
-    <p class="note">Por turnos: quien lee, propone; la carta la cumple el otro. Palabra de pausa siempre activa: cualquiera puede saltar una carta sin dar explicaciones.</p>
   </section>
 
-  <section class="view" id="v-casos" hidden>
+  <section class="view" id="v-cartas" hidden>
     <div class="prose">
-      <h1>Bono 3 · Casos para resolver en pareja</h1>
-      <p class="intro-case" id="casos-intro"></p>
-    </div>
-    <div class="cases prose" id="cases"></div>
-  </section>
+      <h1>Cartas</h1>
+      <p id="cartas-resumen">Todas las cartas del juego, guardadas en tu hoja de Google y ordenadas de menor a mayor nivel.</p>
 
-  <section class="view" id="v-mias" hidden>
-    <div class="prose">
-      <h1>Vuestras cartas</h1>
-      <p>Escribid aquí las cartas que queráis, con vuestras palabras y al nivel que os apetezca. Se barajan con las demás según el mazo y la intensidad que elijáis. Si conectáis vuestra hoja de Google, se guardan allí y las veis desde cualquier móvil.</p>
       <form class="form" id="f-add">
-        <label for="f-text">Texto de la carta
+        <label for="f-text">Nueva carta
           <textarea id="f-text" maxlength="300" placeholder="Escribe el reto o la pregunta…" required></textarea>
         </label>
-        <div class="row" role="group" aria-label="Mazo de la carta">
-          <button type="button" class="chip" data-fm="previa" aria-pressed="false" id="fm-previa">Previa</button>
-          <button type="button" class="chip" data-fm="accion" aria-pressed="true" id="fm-accion">Acción</button>
+        <label for="f-cat">Categoría
+          <select id="f-cat" class="fsel"></select>
+        </label>
+        <div class="row" role="group" aria-label="Mazo de la carta" id="f-mazo">
+          <button type="button" class="chip" data-fm="previa" aria-pressed="false" id="fm-previa">Mazo Previa</button>
+          <button type="button" class="chip" data-fm="accion" aria-pressed="true" id="fm-accion">Mazo Acción</button>
         </div>
+        <label for="f-tipo">Tipo
+          <select id="f-tipo" class="fsel">
+            <option>Reto</option><option>Pregunta</option><option>Roleplay</option><option>Ritual</option><option>Comodín</option>
+          </select>
+        </label>
         <div class="row" role="group" aria-label="Nivel de la carta">
           <button type="button" class="chip lv" data-fl="1" aria-pressed="false" style="--lc:var(--l1)" id="fl1">Nivel 1</button>
           <button type="button" class="chip lv" data-fl="2" aria-pressed="false" style="--lc:var(--l2)" id="fl2">Nivel 2</button>
@@ -198,12 +203,12 @@ details.case summary small{font-family:var(--body);font-size:12px;color:var(--mu
           <span class="msg" id="f-msg" role="status"></span>
         </div>
       </form>
-      <ul class="mine" id="mine"></ul>
-      <p class="empty" id="mine-empty">Todavía no habéis escrito ninguna carta.</p>
+
+      <div class="groups" id="groups"></div>
 
       <div class="backup" id="conexion">
         <h2>Conexión con tu hoja de Google</h2>
-        <p id="cx-estado">Sin conectar: las cartas se guardan solo en este móvil.</p>
+        <p id="cx-estado"></p>
         <label class="fld" for="cx-url">Dirección de la app web (termina en /exec)
           <input id="cx-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
         </label>
@@ -219,118 +224,49 @@ details.case summary small{font-family:var(--body);font-size:12px;color:var(--mu
       </div>
     </div>
   </section>
-
-  <section class="view prose" id="v-masaje" hidden><h1>Bono 1 · El cierre perfecto: guía de masajes sensitivos</h1>
-<p>Las cartas se han guardado, pero la noche no tiene por qué cortarse de golpe. Esta guía es el puente entre la adrenalina del juego y la calma de después. No hace falta saber dar masajes: hace falta ir despacio y escuchar al cuerpo del otro.</p>
-<h2>1. Prepara el espacio (5 minutos)</h2>
-<ul>
-<li><strong>Temperatura:</strong> la habitación tiene que estar templada. Con frío el cuerpo se tensa y el masaje no funciona.</li>
-<li><strong>Superficie:</strong> la cama vale, pero mejor con una toalla grande debajo para no manchar las sábanas de aceite.</li>
-<li><strong>Luz:</strong> baja y cálida. Una lámpara con un pañuelo encima o un par de velas.</li>
-<li><strong>Música:</strong> algo instrumental y lento, sin letra, que dure al menos 30 minutos para no tener que levantarse a cambiarla.</li>
-<li><strong>Aceite:</strong> de almendras dulces, de coco o cualquier aceite corporal. Si no tenéis, una crema hidratante corporal sirve. Calienta el aceite entre las manos antes de tocar la piel: nunca directo y frío sobre el cuerpo.</li>
-<li><strong>Tus manos:</strong> uñas cortas, sin anillos ni pulseras, y manos calientes (frótalas antes de empezar).</li>
-</ul>
-<h2>2. Las cinco reglas de oro</h2>
-<ol>
-<li><strong>Nunca pierdas el contacto.</strong> Una mano siempre se queda sobre la piel, aunque la otra coja aceite.</li>
-<li><strong>Más lento de lo que crees.</strong> Si piensas que vas despacio, ve la mitad de rápido.</li>
-<li><strong>Presión constante.</strong> Es mejor una presión media mantenida que apretar fuerte y soltar.</li>
-<li><strong>Nada de hablar de cosas del día.</strong> Solo se habla para decir «más», «menos», «ahí» o «sigue».</li>
-<li><strong>Huesos no.</strong> Nunca presiones directamente sobre la columna, las rodillas o los tobillos: trabaja siempre sobre músculo.</li>
-</ol>
-<h2>3. Las cuatro técnicas básicas</h2>
-<ul>
-<li><strong>Deslizamiento (la base de todo):</strong> palmas abiertas y relajadas, desliza en movimientos largos. Sirve para extender el aceite, empezar, pasar de una zona a otra y terminar.</li>
-<li><strong>Amasado:</strong> coge el músculo con toda la mano, como si amasaras pan, y suéltalo despacio. Ideal para hombros, glúteos y muslos.</li>
-<li><strong>Círculos con los pulgares:</strong> pequeños círculos con presión media alrededor de los omóplatos, en la zona lumbar o en las plantas de los pies.</li>
-<li><strong>Roce de pluma:</strong> solo con la punta de los dedos o incluso las uñas, apenas tocando. Es la técnica más sensual y la que más eriza la piel. Úsala para cerrar cada zona.</li>
-</ul>
-<h2>4. La rutina completa (25–30 minutos)</h2>
-<p><strong>Posición inicial:</strong> boca abajo, brazos a los lados o bajo la frente. Tú, sentado/a a horcajadas sobre la parte alta de sus muslos (sin cargar tu peso) o de rodillas a un lado.</p>
-<p><strong>Paso 1 · Conexión (1 minuto).</strong> Pon las dos manos quietas sobre su espalda, una en la zona lumbar y otra entre los omóplatos. Respirad juntos tres veces. Es la señal de que empieza.</p>
-<p><strong>Paso 2 · Espalda (8 minutos).</strong> Extiende el aceite con deslizamientos largos desde la cintura hasta los hombros, abriendo hacia los lados y bajando por los costados. Repite diez veces. Después, círculos con los pulgares a ambos lados de la columna, de abajo arriba. Termina con roce de pluma por toda la espalda.</p>
-<p><strong>Paso 3 · Hombros y cuello (5 minutos).</strong> Amasa los hombros, que es donde más tensión se acumula. Sube con los pulgares por la nuca hasta el nacimiento del pelo y haz pequeños círculos en la base del cráneo. Pocos gestos relajan tanto.</p>
-<p><strong>Paso 4 · Piernas (6 minutos).</strong> Deslizamientos desde el tobillo hasta la parte alta del muslo, siempre hacia arriba. Amasa gemelos y muslos. Detente cerca de las zonas más sensibles sin llegar a ellas: la anticipación forma parte del masaje.</p>
-<p><strong>Paso 5 · Pies (3 minutos).</strong> Pulgares en círculos por toda la planta, tira suavemente de cada dedo y termina sujetando el pie entre tus manos unos segundos.</p>
-<p><strong>Paso 6 · Darse la vuelta (5 minutos).</strong> Pídele que se gire. Deslizamientos suaves desde el abdomen hacia el pecho y los hombros, brazos y manos (masajea cada dedo). Termina en la cara: con las yemas, dibuja la frente, las cejas, las sienes y la mandíbula.</p>
-<p><strong>Paso 7 · El cierre.</strong> Roce de pluma por todo el cuerpo, de la cabeza a los pies, cada vez más lento, hasta que solo quede una mano apoyada. Lo que pase después ya no forma parte de la guía.</p>
-<h2>5. Zonas que suelen sorprender</h2>
-<p>La nuca y la línea del pelo, detrás de las orejas, la parte interna de las muñecas y los codos, la zona lumbar justo encima de los glúteos, la parte trasera de las rodillas y el interior de los muslos. Prueba roce de pluma en todas y fíjate en la respuesta: la piel de gallina no miente.</p>
-<h2>6. Cambiar de papeles</h2>
-<p>La regla de la casa: quien recibe hoy, da la próxima vez. Y al terminar, cada uno le cuenta al otro cuál fue el momento que más le gustó, para repetirlo.</p></section>
-  <section class="view prose" id="v-plan" hidden><h1>Bono 2 · Volver a encender la chispa: plan de 4 semanas</h1>
-<p>Cuando la intimidad entra en piloto automático casi nunca es por falta de cariño. Suele ser cansancio, rutina y la sensación de que «ya nos lo sabemos todo». Esta guía propone pasar del encuentro en automático a uno en el que el deseo, el cuerpo y la conexión vuelvan a sentirse de verdad, en pocos pasos y sin presión.</p>
-<h2>Lo que conviene saber antes de empezar</h2>
-<p><strong>Hay dos tipos de deseo.</strong> El <em>espontáneo</em> aparece de la nada (el típico de los primeros meses). El <em>responsivo</em> aparece después de empezar: con una caricia, un beso, un ambiente. En las relaciones largas lo normal es que domine el responsivo. Esperar a «tener ganas» antes de empezar es, muchas veces, esperar a algo que llega precisamente al empezar.</p>
-<p><strong>El deseo necesita aceleradores y le sobran frenos.</strong> Los aceleradores son lo que os enciende (un olor, una mirada, sentirse deseado/a). Los frenos son lo que lo apaga (estrés, platos sin fregar, sentirse juzgado/a, el móvil). A menudo no faltan aceleradores: sobran frenos.</p>
-<p><strong>La novedad funciona.</strong> El cerebro reacciona a lo nuevo. No hace falta nada extremo: cambiar de sitio, de hora o de orden ya es nuevo.</p>
-<p><strong>Hablar no mata la magia.</strong> Al contrario: las parejas que hablan de lo que les gusta tienen una vida íntima más satisfactoria.</p>
-<h2>Ejercicio previo: vuestro mapa (20 minutos)</h2>
-<p>Cada uno, por separado, escribe en un papel:</p>
-<ol>
-<li>Tres cosas que me encienden (aceleradores).</li>
-<li>Tres cosas que me apagan (frenos).</li>
-<li>Una cosa que hacíamos al principio y echo de menos.</li>
-<li>Una cosa que nunca hemos hecho y me da curiosidad.</li>
-</ol>
-<p>Intercambiad los papeles y leedlos en silencio. Después, solo se permite preguntar «¿cómo sería eso para ti?». Nada de defenderse ni justificarse.</p>
-<h2>Semana 1 · Quitar frenos</h2>
-<ul>
-<li><strong>Desconexión pactada:</strong> tres noches esta semana sin móviles en la habitación.</li>
-<li><strong>Repartir la carga:</strong> si uno de los dos llega a la noche agotado por las tareas de casa, esa es la primera cosa que arreglar. Nadie desea con la cabeza en la lista de pendientes.</li>
-<li><strong>Contacto sin objetivo:</strong> besos, abrazos y caricias que no tienen que acabar en nada. Quita la presión y, curiosamente, vuelve a dar ganas.</li>
-<li><strong>Una cita de verdad:</strong> fuera de casa, arreglados, como al principio.</li>
-</ul>
-<h2>Semana 2 · Despertar los sentidos</h2>
-<ul>
-<li><strong>Focalización sensorial:</strong> dos sesiones de 20 minutos. Uno toca y el otro recibe, solo caricias, sin zonas íntimas y sin ir a más. Luego se cambian los papeles. El objetivo es redescubrir el cuerpo del otro sin prisa (es un ejercicio clásico de terapia de pareja).</li>
-<li><strong>Un sentido cada día:</strong> una noche con los ojos vendados, otra con una música elegida para la ocasión, otra con un aceite o perfume nuevo.</li>
-<li><strong>El masaje del Bono 1</strong>, completo, una vez para cada uno.</li>
-</ul>
-<h2>Semana 3 · Novedad y juego</h2>
-<ul>
-<li><strong>Cambio de escenario:</strong> otra habitación, otra hora del día, otro orden.</li>
-<li><strong>Partida de El Juego del Deseo</strong> con el Mazo Acción.</li>
-<li><strong>Mensajes durante el día:</strong> un mensaje sugerente a media mañana que anticipe la noche. La anticipación es uno de los aceleradores más potentes.</li>
-<li><strong>Una «primera vez»:</strong> algo pequeño que nunca hayáis hecho juntos, elegido de la lista de curiosidades del ejercicio previo.</li>
-</ul>
-<h2>Semana 4 · Hablar y consolidar</h2>
-<ul>
-<li><strong>Conversación de balance:</strong> ¿qué ha funcionado?, ¿qué queremos mantener?, ¿qué no repetiríamos?</li>
-<li><strong>Vuestro ritual:</strong> elegid un hábito fijo para el futuro (una noche a la semana sin pantallas, una cita al mes, una partida cada quince días).</li>
-<li><strong>Cupones de deseo:</strong> cada uno escribe tres cupones para el otro («vale por un masaje», «vale por elegir el plan del sábado», «vale por un deseo»). Se canjean cuando se quiera.</li>
-</ul>
-<h2>Cómo pedir lo que quieres (sin que suene a reproche)</h2>
-<ul>
-<li>Habla en positivo y en primera persona: «Me encanta cuando…» en vez de «Nunca haces…».</li>
-<li>Pide durante, no después: un «así» o un «más despacio» vale más que una conversación incómoda al día siguiente.</li>
-<li>Propón, no impongas: «¿Te apetecería probar…?» deja la puerta abierta al no.</li>
-<li>Reconoce lo que funciona: decir lo que te gustó hace que se repita.</li>
-</ul>
-<h2>Las tres reglas que no se negocian</h2>
-<ol>
-<li><strong>Todo es voluntario.</strong> Cualquiera puede decir que no, a cualquier cosa y en cualquier momento, sin dar explicaciones.</li>
-<li><strong>Un no a una propuesta no es un no a la persona.</strong> No hay reproches ni caras largas.</li>
-<li><strong>Lo que se cuenta, se queda entre los dos.</strong></li>
-</ol>
-<h2>Si nada de esto funciona</h2>
-<p>A veces la falta de deseo tiene causas que un juego no resuelve: estrés prolongado, ansiedad, cambios hormonales, efectos de algún medicamento o un conflicto de fondo en la pareja. No es ningún fracaso consultar con un médico, un sexólogo o un terapeuta de pareja; suele ser el paso que más ayuda.</p></section>
 </div>
 
 <nav class="tabs" aria-label="Secciones">
   <div class="tabs-in" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-v="jugar"><b>♠</b>Jugar</button>
-    <button class="tab" role="tab" aria-selected="false" data-v="mias"><b>✎</b>Mías</button>
-    <button class="tab" role="tab" aria-selected="false" data-v="casos"><b>⌕</b>Casos</button>
-    <button class="tab" role="tab" aria-selected="false" data-v="masaje"><b>∿</b>Masajes</button>
-    <button class="tab" role="tab" aria-selected="false" data-v="plan"><b>☾</b>Plan</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="cartas"><b>✎</b>Cartas</button>
   </div>
 </nav>
 
 <script>
-const DATA = {"categorias": {"rituales": {"nombre": "Rituales para empezar", "mazo": "previa", "emoji": "🕯️"}, "hielo": {"nombre": "Romper el hielo", "mazo": "previa", "emoji": "🌶️"}, "conexion": {"nombre": "Conexión emocional", "mazo": "previa", "emoji": "💞"}, "temperatura": {"nombre": "Subir la temperatura", "mazo": "accion", "emoji": "🔥"}, "fantasias": {"nombre": "Fantasías y roleplay", "mazo": "accion", "emoji": "💭"}, "sorpresa": {"nombre": "Modo sorpresa", "mazo": "accion", "emoji": "🎲"}}, "cartas": [{"cat": "rituales", "nivel": 1, "tipo": "Ritual", "texto": "Apagad los móviles y dejadlos en otra habitación. Lo que pase esta noche es solo vuestro."}, {"cat": "rituales", "nivel": 1, "tipo": "Ritual", "texto": "Elegid juntos una canción que marque el inicio del juego. Ponedla y bailadla abrazados de principio a fin."}, {"cat": "rituales", "nivel": 1, "tipo": "Ritual", "texto": "Miraos a los ojos sin hablar durante 60 segundos. Quien se ría primero, sirve la siguiente bebida."}, {"cat": "rituales", "nivel": 1, "tipo": "Ritual", "texto": "Bajad las luces y encended una vela (o la linterna del móvil bajo un vaso). A partir de ahora, solo luz tenue."}, {"cat": "rituales", "nivel": 1, "tipo": "Ritual", "texto": "Acordad vuestra palabra de pausa. Si alguien la dice, se para todo sin preguntas y se cambia de carta."}, {"cat": "rituales", "nivel": 1, "tipo": "Ritual", "texto": "Cada uno dice en voz alta una cosa que le apetece esta noche y otra que prefiere dejar fuera."}, {"cat": "rituales", "nivel": 1, "tipo": "Ritual", "texto": "Brindad por algo que os haya salido bien como pareja este último mes."}, {"cat": "rituales", "nivel": 1, "tipo": "Ritual", "texto": "Respirad juntos: frente con frente, cinco respiraciones lentas sincronizadas. Luego empezáis."}, {"cat": "rituales", "nivel": 2, "tipo": "Ritual", "texto": "Elegid una prenda cada uno que el otro tendrá que quitaros cuando os toque una carta de nivel 3."}, {"cat": "hielo", "nivel": 1, "tipo": "Pregunta", "texto": "¿Qué fue lo primero que te llamó la atención de mí, físicamente?"}, {"cat": "hielo", "nivel": 1, "tipo": "Pregunta", "texto": "¿En qué momento exacto supiste que te gustaba de verdad?"}, {"cat": "hielo", "nivel": 1, "tipo": "Pregunta", "texto": "¿Qué prenda mía te gusta más verme puesta? ¿Y quitada?"}, {"cat": "hielo", "nivel": 1, "tipo": "Pregunta", "texto": "Describe nuestra primera cita como si fuera la sinopsis de una película."}, {"cat": "hielo", "nivel": 1, "tipo": "Pregunta", "texto": "¿Qué gesto mío te desarma sin que yo me dé cuenta?"}, {"cat": "hielo", "nivel": 1, "tipo": "Pregunta", "texto": "Si esta noche tuviera banda sonora, ¿qué canción sonaría ahora mismo?"}, {"cat": "hielo", "nivel": 1, "tipo": "Reto", "texto": "Dile al oído tres cosas que te gustan de su cuerpo, sin repetir ninguna parte."}, {"cat": "hielo", "nivel": 1, "tipo": "Reto", "texto": "Haz tu mejor imitación de cómo intento ligar contigo. Tu pareja puntúa del 1 al 10."}, {"cat": "hielo", "nivel": 1, "tipo": "Reto", "texto": "Escribe con el dedo una palabra en su espalda. Si la adivina, te debe un beso; si no, se lo debes tú."}, {"cat": "hielo", "nivel": 1, "tipo": "Pregunta", "texto": "¿Cuál es el sitio más raro donde te has imaginado besándome?"}, {"cat": "hielo", "nivel": 2, "tipo": "Pregunta", "texto": "¿Cuál ha sido el beso nuestro que más recuerdas? Cuéntalo con detalle."}, {"cat": "hielo", "nivel": 2, "tipo": "Pregunta", "texto": "¿Qué parte de tu cuerpo te gusta más que te toque y no te atreves a pedir?"}, {"cat": "hielo", "nivel": 2, "tipo": "Pregunta", "texto": "Del 1 al 10, ¿cuánto te apetezco ahora mismo? Justifica la nota."}, {"cat": "hielo", "nivel": 2, "tipo": "Pregunta", "texto": "¿Qué olor, sonido o palabra te pone de humor al instante?"}, {"cat": "hielo", "nivel": 2, "tipo": "Reto", "texto": "Dale un beso en un sitio donde nunca le hayas besado."}, {"cat": "hielo", "nivel": 2, "tipo": "Reto", "texto": "Mándale ahora un mensaje al móvil (aunque esté al lado) con lo que le harías si estuvierais solos en un ascensor."}, {"cat": "hielo", "nivel": 2, "tipo": "Pregunta", "texto": "¿Qué ropa interior mía es tu favorita? ¿Y qué te gustaría que me comprara?"}, {"cat": "hielo", "nivel": 2, "tipo": "Pregunta", "texto": "¿Cuál ha sido el momento más atrevido que hemos vivido juntos?"}, {"cat": "hielo", "nivel": 2, "tipo": "Reto", "texto": "Susúrrale una frase que normalmente te daría vergüenza decir en voz alta."}, {"cat": "hielo", "nivel": 2, "tipo": "Pregunta", "texto": "¿Qué es lo que más te gusta que te haga… y que te diga mientras tanto?"}, {"cat": "hielo", "nivel": 3, "tipo": "Pregunta", "texto": "Si pudieras repetir una noche nuestra exactamente igual, ¿cuál sería?"}, {"cat": "hielo", "nivel": 3, "tipo": "Pregunta", "texto": "¿Hay algo que hayamos hecho que te encantó y nunca me lo dijiste?"}, {"cat": "hielo", "nivel": 3, "tipo": "Pregunta", "texto": "¿Qué te gustaría probar al menos una vez conmigo? Puedes responder al oído."}, {"cat": "conexion", "nivel": 1, "tipo": "Pregunta", "texto": "¿Qué es lo que más valoras de cómo te cuido?"}, {"cat": "conexion", "nivel": 1, "tipo": "Pregunta", "texto": "¿Cuándo te has sentido más orgulloso/a de nosotros?"}, {"cat": "conexion", "nivel": 1, "tipo": "Pregunta", "texto": "¿Qué plan pequeño te haría feliz esta semana?"}, {"cat": "conexion", "nivel": 1, "tipo": "Pregunta", "texto": "¿Qué costumbre nuestra no cambiarías por nada?"}, {"cat": "conexion", "nivel": 1, "tipo": "Reto", "texto": "Dile tres cosas que haya hecho por ti últimamente y que quizá no le agradeciste."}, {"cat": "conexion", "nivel": 1, "tipo": "Reto", "texto": "Abrazo largo: 20 segundos sin soltarse. Contadlos en silencio."}, {"cat": "conexion", "nivel": 2, "tipo": "Pregunta", "texto": "¿En qué momento de nuestra relación te sentiste más cerca de mí?"}, {"cat": "conexion", "nivel": 2, "tipo": "Pregunta", "texto": "¿Hay algo que te gustaría que hiciera más a menudo?"}, {"cat": "conexion", "nivel": 2, "tipo": "Pregunta", "texto": "¿Qué te hace sentir deseado/a por mí? ¿Y qué echas de menos?"}, {"cat": "conexion", "nivel": 2, "tipo": "Pregunta", "texto": "¿Qué es lo que más te cuesta pedirme?"}, {"cat": "conexion", "nivel": 2, "tipo": "Pregunta", "texto": "Termina la frase: «Me siento más libre contigo cuando…»"}, {"cat": "conexion", "nivel": 2, "tipo": "Reto", "texto": "Coge sus manos y dile una cosa de su forma de ser que te sigue enamorando."}, {"cat": "conexion", "nivel": 2, "tipo": "Pregunta", "texto": "¿Cómo te gustaría que fuera nuestra vida dentro de cinco años?"}, {"cat": "conexion", "nivel": 3, "tipo": "Pregunta", "texto": "¿Hay algo de nuestra intimidad que te gustaría cambiar y no sabías cómo decirlo? Ahora es el momento, sin juicios."}, {"cat": "conexion", "nivel": 3, "tipo": "Pregunta", "texto": "¿Qué te hace sentir seguro/a para dejarte llevar conmigo?"}, {"cat": "conexion", "nivel": 3, "tipo": "Reto", "texto": "Escribid cada uno en un papel un deseo para el próximo mes. Doblado, al cofre (o a un cajón). Se abre dentro de 30 días."}, {"cat": "conexion", "nivel": 3, "tipo": "Pregunta", "texto": "¿Qué momento nuestro te gustaría recordar cuando seamos mayores?"}, {"cat": "temperatura", "nivel": 1, "tipo": "Reto", "texto": "Bésale el cuello despacio durante 30 segundos. Sin pasar de ahí."}, {"cat": "temperatura", "nivel": 1, "tipo": "Reto", "texto": "Siéntate en su regazo de frente y quedaos así hasta la siguiente carta."}, {"cat": "temperatura", "nivel": 1, "tipo": "Reto", "texto": "Recorre con la yema de los dedos su brazo, desde la muñeca hasta el hombro, lo más lento que puedas."}, {"cat": "temperatura", "nivel": 1, "tipo": "Reto", "texto": "Beso de película: 30 segundos, sin manos."}, {"cat": "temperatura", "nivel": 1, "tipo": "Reto", "texto": "Quítale una prenda a tu elección. Solo una."}, {"cat": "temperatura", "nivel": 1, "tipo": "Reto", "texto": "Muérdele suavemente el lóbulo de la oreja y susúrrale lo que viene a continuación."}, {"cat": "temperatura", "nivel": 2, "tipo": "Reto", "texto": "Véndale los ojos. Durante un minuto le besas donde quieras y tiene que adivinar cada sitio."}, {"cat": "temperatura", "nivel": 2, "tipo": "Reto", "texto": "Bésale de los pies a la cabeza en diez besos. Ni uno más, ni uno menos."}, {"cat": "temperatura", "nivel": 2, "tipo": "Reto", "texto": "Desnúdale despacio usando solo la boca y los dientes para una prenda."}, {"cat": "temperatura", "nivel": 2, "tipo": "Reto", "texto": "Tu pareja tiene las manos quietas durante dos minutos. Tú decides qué pasa en ese tiempo."}, {"cat": "temperatura", "nivel": 2, "tipo": "Reto", "texto": "Haz un baile sensual de una canción completa. Tu pareja no puede tocar hasta que acabe."}, {"cat": "temperatura", "nivel": 2, "tipo": "Reto", "texto": "Usa un cubito de hielo (o algo frío) para dibujar un camino por su espalda. Luego sigue el mismo camino con besos."}, {"cat": "temperatura", "nivel": 2, "tipo": "Reto", "texto": "Guía su mano por tu cuerpo y enséñale exactamente cómo te gusta que te toque."}, {"cat": "temperatura", "nivel": 2, "tipo": "Reto", "texto": "Juego del espejo: durante un minuto tiene que copiar exactamente cada caricia que tú le hagas."}, {"cat": "temperatura", "nivel": 2, "tipo": "Reto", "texto": "Elige una zona de su cuerpo. Durante dos minutos solo puedes dedicarte a esa zona."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Quitaos lo que os quede de ropa. Lo que queda de partida se juega así."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Tres minutos en los que tú mandas: tu pareja hace todo lo que le pidas (dentro de lo acordado)."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Ralentiza todo al máximo: cinco minutos en los que nada puede ir rápido. Quien acelere, pierde y cumple un deseo."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Elige una postura nueva para los dos y probadla, aunque sea solo para reíros."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Llévale a otra habitación de la casa. El juego continúa allí."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Juego de la contención: le provocas todo lo que quieras durante tres minutos y no puede pasar de ahí hasta que suene la alarma."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Tu pareja dice en voz alta lo que quiere que le hagas ahora. Tú lo cumples."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Ducha juntos. Las cartas pueden esperar."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Elige el sitio más inesperado de la casa. Cinco minutos allí, pase lo que pase."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Véndale los ojos y átale las muñecas con un pañuelo, sin apretar. Durante tres minutos decides tú todo lo que pasa."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Ponte encima y marca tú el ritmo de lo que viene. Tu pareja no puede cambiarlo hasta la siguiente carta."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Durante tres minutos solo puedes usar la boca. Las manos, a la espalda."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Dile al oído, con todo detalle, lo que vas a hacerle en los próximos cinco minutos. Y cúmplelo."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Buscad un espejo. Lo que pase en la siguiente carta tiene que verse reflejado en él."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Uno de los dos se queda completamente quieto. El otro tiene cinco minutos para hacerle perder el control."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Aceite o crema por todo su cuerpo, sin saltarte ninguna zona. Tómate todo el tiempo que quieras."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Cambio de mando: quien haya llevado la iniciativa hasta ahora se deja llevar el resto de la noche."}, {"cat": "temperatura", "nivel": 3, "tipo": "Reto", "texto": "Silencio absoluto hasta la siguiente carta. Quien haga el primer ruido cumple un deseo del otro."}, {"cat": "fantasias", "nivel": 1, "tipo": "Pregunta", "texto": "¿Qué escenario de película o serie te ha dado ideas alguna vez?"}, {"cat": "fantasias", "nivel": 1, "tipo": "Pregunta", "texto": "Si pudiéramos escaparnos una noche a cualquier sitio, ¿dónde sería y qué haríamos?"}, {"cat": "fantasias", "nivel": 1, "tipo": "Pregunta", "texto": "¿Qué disfraz o personaje te gustaría verme interpretar?"}, {"cat": "fantasias", "nivel": 2, "tipo": "Roleplay", "texto": "Desconocidos en un bar: os conocéis por primera vez. Uno intenta ligar, el otro se hace el difícil. Cinco minutos de personaje."}, {"cat": "fantasias", "nivel": 2, "tipo": "Roleplay", "texto": "Masajista y cliente: uno ofrece «el tratamiento completo de la casa». El cliente decide si deja propina."}, {"cat": "fantasias", "nivel": 2, "tipo": "Roleplay", "texto": "Habitación de hotel: uno llega antes y espera. El otro llama a la puerta como si no se conocieran."}, {"cat": "fantasias", "nivel": 2, "tipo": "Roleplay", "texto": "El/la jefe/a y el/la nuevo/a: alguien tiene que ganarse un ascenso esta noche."}, {"cat": "fantasias", "nivel": 2, "tipo": "Pregunta", "texto": "Cuéntame una fantasía que tengas, aunque sea solo para imaginarla y no para hacerla."}, {"cat": "fantasias", "nivel": 2, "tipo": "Pregunta", "texto": "¿Hay algún lugar (que no sea la cama) donde te apetecería hacerlo conmigo?"}, {"cat": "fantasias", "nivel": 2, "tipo": "Reto", "texto": "Escríbele en un papel una fantasía en tres líneas. Tu pareja la lee en silencio y decide si la guarda para otro día."}, {"cat": "fantasias", "nivel": 3, "tipo": "Roleplay", "texto": "Tú eres su esclavo/a de deseos durante diez minutos. Él/ella da las órdenes; tú respondes «sí, por supuesto»."}, {"cat": "fantasias", "nivel": 3, "tipo": "Roleplay", "texto": "Fiesta de máscaras: no podéis ver los ojos del otro (antifaz o venda). Nadie dice su nombre en toda la escena."}, {"cat": "fantasias", "nivel": 3, "tipo": "Roleplay", "texto": "Reencuentro de ex: hace años que no os veis y la tensión sigue ahí. ¿Quién cede primero?"}, {"cat": "fantasias", "nivel": 3, "tipo": "Pregunta", "texto": "¿Cuál es la fantasía que más te cuesta confesar? Puedes decirla al oído o escribirla."}, {"cat": "fantasias", "nivel": 3, "tipo": "Reto", "texto": "Cuéntale con todo detalle, en susurros, cómo empezaría vuestra noche perfecta. Él/ella no puede interrumpir."}, {"cat": "fantasias", "nivel": 3, "tipo": "Roleplay", "texto": "El masaje que se va de las manos: empieza como el del Bono 1 y quien lo recibe decide cuándo deja de ser profesional."}, {"cat": "fantasias", "nivel": 3, "tipo": "Roleplay", "texto": "Llamada indecente: id a habitaciones distintas y llamaos por teléfono. Solo podéis contar lo que haríais si estuvierais juntos. Quien no aguante más va a buscar al otro."}, {"cat": "fantasias", "nivel": 3, "tipo": "Reto", "texto": "Elegid una de las fantasías que hayáis confesado esta noche y hacedla realidad ahora, dentro de lo acordado."}, {"cat": "sorpresa", "nivel": 1, "tipo": "Comodín", "texto": "Descarta la próxima carta que no te guste sin cumplirla."}, {"cat": "sorpresa", "nivel": 1, "tipo": "Comodín", "texto": "Cambio de turno: ahora la carta la cumple quien la ha leído."}, {"cat": "sorpresa", "nivel": 2, "tipo": "Comodín", "texto": "Doble o nada: saca otra carta. Tenéis que cumplir las dos a la vez."}, {"cat": "sorpresa", "nivel": 2, "tipo": "Comodín", "texto": "Cupón instantáneo: tu pareja te debe un deseo que podrás canjear cuando quieras esta semana."}, {"cat": "sorpresa", "nivel": 2, "tipo": "Comodín", "texto": "Inviertes los papeles: durante la próxima carta, quien suele llevar la iniciativa la cede."}, {"cat": "sorpresa", "nivel": 2, "tipo": "Comodín", "texto": "Prohibido usar las manos hasta nueva carta."}, {"cat": "sorpresa", "nivel": 3, "tipo": "Comodín", "texto": "Subida de nivel: la siguiente carta se saca del nivel 3, os toque lo que os toque."}, {"cat": "sorpresa", "nivel": 3, "tipo": "Comodín", "texto": "Tú eliges: inventa el reto que quieras. Tu pareja puede vetarlo una sola vez."}, {"cat": "sorpresa", "nivel": 3, "tipo": "Comodín", "texto": "Fin del juego: guardad las cartas. A partir de aquí, sin reglas."}, {"cat": "sorpresa", "nivel": 3, "tipo": "Comodín", "texto": "Doble turno: tu pareja saca dos cartas de nivel 3 y elige cuál te toca."}]};
-const CASOS = {"intro": "Cuatro misterios independientes para resolver en equipo. Cada caso dura entre 30 y 45 minutos. Leed la historia y los personajes en voz alta. Después id descubriendo las pistas de una en una, por turnos, y comentadlas antes de pasar a la siguiente. Podéis hacer una acusación en cualquier momento, pero solo una por caso: si falláis, perdéis. Cuando tengáis claro quién, cómo y por qué, abrid la solución. Truco para hacerlo más divertido: quien pierda la apuesta paga con una carta del Mazo Acción.", "casos": [{"titulo": "Caso 1 · Las esmeraldas del Hotel Miramar", "historia": "Doña Elvira Montero celebra su 78 cumpleaños en el Hotel Miramar, frente al mar. Para la ocasión ha traído el collar de esmeraldas que le regaló su difunto marido, Ernesto. Antes de bajar a cenar lo guarda en la caja fuerte de su habitación, la 214. La cena dura de 21:00 a 22:30. A las 22:45, al volver a la habitación, Elvira encuentra la caja fuerte abierta y vacía. No está forzada.", "personajes": ["Doña Elvira Montero, la homenajeada y dueña del collar.", "Julián, su sobrino. Todos saben que tiene deudas y que espera heredar.", "Sofía Lanza, la mejor amiga de Elvira desde hace cuarenta años. Se aloja en la 220, en la misma planta.", "Marta, camarera de piso del turno de noche. Tiene una tarjeta maestra que abre todas las habitaciones.", "Ricardo, el pianista del hotel, que toca en el restaurante durante la cena."], "pistas": ["El registro electrónico de la caja fuerte indica que se abrió a las 21:38 con el código correcto al primer intento. El código es 1406: la fecha de la boda de Elvira y Ernesto.", "Elvira asegura que solo dos personas conocen ese código: Julián, a quien se lo dio hace años por si le pasaba algo, y Sofía, que fue testigo en la boda y sabe que Elvira siempre usa esa fecha.", "La puerta de la 214 se abrió a las 21:35 con la tarjeta maestra de limpieza. Marta explica que a las 21:30 dejó su carro en el pasillo de la segunda planta, con la tarjeta enganchada, para ir a la cuarta a atender a un huésped. Volvió a las 21:50. El huésped de la cuarta lo confirma.", "Los clientes del restaurante grabaron vídeos del pianista: Ricardo tocó sin interrupción de 21:00 a 22:30.", "El camarero recuerda que Julián se levantó a las 21:30 para atender una llamada y volvió a las 21:33. La recepcionista le vio hablando por teléfono en el vestíbulo, en la planta baja, todo el rato.", "Sofía se marchó de la mesa a las 21:25 diciendo que tenía migraña y que subía a tomarse una pastilla. Volvió a las 21:50, ya «mucho mejor».", "Al entrar en la 214, la policía nota un fuerte olor a jazmín. Elvira dice que es «Jazmín Nocturno», el perfume de toda la vida de Sofía.", "En el bolso de Sofía aparece su blíster de pastillas para la migraña. Está completo: no falta ninguna.", "Entre los papeles de Ernesto que Elvira conserva hay una carta antigua, nunca enviada, dirigida a Sofía: «Algún día esas esmeraldas serán tuyas, como debió ser todo». Elvira nunca la había leído entera."], "preguntas": ["¿Quién robó el collar?", "¿Cómo entró en la habitación y abrió la caja fuerte?", "¿Por qué lo hizo?"], "solucion": "La culpable es Sofía Lanza. Se levantó de la cena a las 21:25 con la excusa de la migraña (pero no se tomó ninguna pastilla: el blíster está completo). Al subir vio el carro de Marta abandonado en el pasillo con la tarjeta maestra, entró en la 214 a las 21:35 y abrió la caja fuerte a la primera porque conocía el código de la boda. Su perfume la delató. Julián, el sospechoso evidente, tiene coartada: estaba al teléfono en la planta baja y solo se ausentó tres minutos. El motivo no era el dinero: Sofía y Ernesto tuvieron una historia secreta y él le prometió aquellas esmeraldas. Durante cuarenta años vio a su amiga lucirlas. El collar apareció dentro del forro de su neceser."}, {"titulo": "Caso 2 · El último brindis", "historia": "Bodegas Ferrer presenta su nuevo reserva con una cata para veinte invitados. A las 20:00, Bruno Ferrer, el dueño, levanta su copa personal (de cristal grabado con sus iniciales) para el brindis. Diez minutos después se desploma, profundamente dormido y con la respiración muy lenta. En el hospital confirman que alguien le dio una dosis peligrosa de un sedante en gotas. Por suerte, se recupera. Ahora toca averiguar quién quería quitarlo de en medio.", "personajes": ["Bruno Ferrer, dueño de la bodega y víctima.", "Clara Vidal, la enóloga. Lleva doce años en la bodega.", "Hugo Sanz, socio de Bruno. Quiere vender la bodega a un grupo inversor; Bruno se niega.", "Lucía Ferrer, hija de Bruno. Heredaría la mitad de la bodega.", "Tomás, el sumiller contratado para servir la cata."], "pistas": ["Todos los invitados bebieron el mismo vino de la misma botella y nadie más se encontró mal. El sedante no estaba en el vino, sino en la copa de Bruno.", "Tomás lavó y colocó las copas a las 19:00, bocabajo sobre una bandeja, como se hace en las catas. La copa grabada de Bruno quedó en un extremo. La sala de catas estuvo abierta y sin vigilancia entre las 19:00 y las 19:45.", "Un invitado grabó el momento del servicio: Tomás da la vuelta a cada copa y la llena delante de todos. No añade nada. Unas gotas transparentes en el fondo de una copa bocabajo no se ven hasta que se sirve el vino.", "Hugo tiene receta de ese mismo sedante por su insomnio. La policía encuentra su frasco en la guantera de su coche: precintado, sin abrir.", "Las fotos del evento muestran a Lucía con los invitados en el jardín, de forma continua, desde las 19:00 hasta el brindis.", "Clara declara que llegó a la sala a las 19:50, directamente desde las viñas, donde estaba revisando las cepas. Había llovido con fuerza a las 18:00 y los caminos de las viñas eran un barrizal.", "Cuando la policía la interroga, a las 21:00, Clara lleva las botas de trabajo impecables, sin rastro de barro.", "En el coche de Clara aparece un frasco del mismo sedante, a medio gastar. Está recetado a su madre, a quien Clara cuida.", "En el despacho de Bruno hay una carta de despido para Clara, fechada al día siguiente de la cata."], "preguntas": ["¿Quién drogó a Bruno?", "¿Cómo lo hizo sin que nadie lo viera?", "¿Por qué?"], "solucion": "La culpable es Clara Vidal. Mintió sobre su llegada: si hubiera venido de las viñas después de la tormenta, sus botas estarían llenas de barro. En realidad estaba en la bodega antes de las 19:45, cuando la sala de catas estaba vacía. Echó las gotas del frasco de su madre en el fondo de la copa grabada de Bruno, que estaba bocabajo en la bandeja, y nadie pudo verlas hasta que Tomás la llenó. Hugo, el sospechoso con receta, tiene su frasco sin abrir; Lucía no se movió del jardín y Tomás sirvió delante de todo el mundo. El motivo: Clara había descubierto la carta de despido. Doce años de trabajo para que la echaran justo cuando el vino que ella creó iba a hacerse famoso."}, {"titulo": "Caso 3 · El jardín azul", "historia": "El lunes por la mañana, la restauradora del Museo de Bellas Artes se detiene delante de «El jardín azul», la joya de la colección, y siente que algo no encaja. Tras unas pruebas lo confirma: el cuadro que cuelga en la sala es una falsificación muy buena. El original, valorado en varios millones, ha desaparecido. La última revisión, el viernes por la tarde, fue normal.", "personajes": ["Inés Rojo, la restauradora que descubre el cambio. Conoce el cuadro mejor que nadie.", "Andrés, el vigilante nocturno del fin de semana.", "Ferran Bosch, director del museo. Estudió Bellas Artes antes de dedicarse a la gestión.", "Mr. Whitaker, un coleccionista estadounidense que visitó el museo el viernes."], "pistas": ["La pintura de la falsificación aún está blanda en las zonas más gruesas. Es óleo, y se pintó hace como mucho dos o tres semanas.", "Para cambiar el cuadro hay que sacarlo del marco, y eso solo es posible con el museo cerrado. La alarma de la sala se desactivó el sábado de 02:10 a 02:40 con el código personal de Andrés.", "Andrés jura que a esa hora estaba haciendo la ronda en el otro edificio. Admite, avergonzado, que tenía su código apuntado en un pósit pegado en la cabina de seguridad.", "El registro de tarjetas muestra que la tarjeta de Ferran abrió la puerta de personal el sábado a las 01:50. Ferran dice que perdió la tarjeta el viernes, pero no lo comunicó hasta el lunes, después del descubrimiento.", "Inés detecta un error curioso: en el original, la flor del centro es azul cobalto; en la falsificación es violeta. En el catálogo impreso del museo, por un fallo de imprenta, esa flor también sale violeta. Quien pintó la copia lo hizo mirando el catálogo, no el cuadro.", "Inés trabaja con el original cada mes y conoce su color real. Además, el catálogo con el error se retiró antes de distribuirse: solo quedaron unas pruebas de imprenta.", "Hace un año, Mr. Whitaker ofreció públicamente una fortuna por «El jardín azul». Ferran rechazó la oferta delante de la prensa.", "En un armario del despacho de Ferran aparece una de las pruebas de imprenta del catálogo, con la página del cuadro marcada, y una caja de tubos de óleo usados.", "Una auditoría reciente ha detectado un agujero importante en las cuentas que gestiona el director."], "preguntas": ["¿Quién pintó la falsificación?", "¿Quién hizo el cambio y cómo?", "¿Quién es el cómplice y cuál es el motivo?"], "solucion": "El culpable es Ferran Bosch, el director, con Mr. Whitaker como comprador. Ferran pintó la copia en las semanas anteriores usando la prueba de imprenta del catálogo, y por eso copió la flor violeta: alguien que hubiera trabajado con el original, como Inés, nunca habría cometido ese error. La noche del sábado usó su propia tarjeta (que fingió haber perdido) para entrar a las 01:50, cogió el código de Andrés del pósit de la cabina, desactivó la alarma y cambió los cuadros. El rechazo público a Whitaker era teatro: el coleccionista había pagado en secreto, y ese dinero iba a tapar el agujero de las cuentas. Andrés es culpable, como mucho, de apuntar su código en un pósit."}, {"titulo": "Caso 4 · El hombre que se esfumó", "historia": "Cuatro amigos pasan un fin de semana en una casa rural junto al río, en pleno Pirineo. El domingo por la mañana, Nacho no está. Su cama está sin deshacer, su coche sigue aparcado fuera y su móvil está en la mesa del salón. La puerta trasera está abierta y en el barro hay huellas suyas que van hacia el río, que baja crecido. Los otros tres se temen lo peor.", "personajes": ["Nacho, el desaparecido. Desde hace meses está nervioso y nadie sabe por qué.", "Irene, su exnovia. Discutieron a gritos durante la cena del sábado.", "Pablo, su mejor amigo. Le debe 3.000 euros a Nacho.", "Laura, la pareja de Pablo."], "pistas": ["Las huellas en el barro van del porche hasta la orilla del río, y ninguna vuelve. Pero son raras: el talón está mucho más hundido que la punta y los pasos son muy cortos.", "Irene revisa la habitación de Nacho: el móvil se quedó, pero faltan su cartera, el cargador, su chaqueta favorita y el pasaporte que llevaba en la mochila.", "Pablo pasó toda la noche roncando: Laura e Irene lo confirman, y una le grabó un vídeo a las 03:00 para reírse de él al día siguiente.", "La discusión de Irene y Nacho fue porque ella le preguntó a quién le debía dinero. Él se puso muy nervioso y le gritó que no se metiera.", "El móvil de Nacho no para de recibir mensajes de un número oculto: «Se acabó el plazo», «Sabemos dónde estás este fin de semana».", "La taxista del pueblo recuerda que a las 03:10 la llamaron desde el teléfono fijo del bar (que deja la llave a los huéspedes de la casa rural) para recoger a un hombre en el cruce de la carretera. Era alto, con capucha, y le llevó a la estación de tren.", "Laura usa la tableta de la casa y ve que el historial del navegador está sincronizado con el portátil compartido. El sábado por la tarde alguien buscó «horarios tren Zaragoza madrugada» y «vuelos Zaragoza Lisboa».", "En la cartera de Pablo hay un sobre a su nombre, de puño y letra de Nacho: «Olvídate de los 3.000. Ya me los devolverás algún día. Lo siento por el susto»."], "preguntas": ["¿Qué le ha pasado a Nacho?", "¿Cómo lo preparó?", "¿Por qué?"], "solucion": "Nacho no ha desaparecido: ha huido, y lo planeó él solo. Tenía una deuda con gente peligrosa (los mensajes del número oculto) y sabían dónde iba a pasar el fin de semana. Montó su propia «desaparición» para que pareciera un accidente en el río: dejó el móvil (que podía localizarle) y el coche, y se fue caminando hacia el río… de espaldas. Por eso las huellas tienen el talón hundido y los pasos son cortos: en realidad volvían hacia la casa. Después cogió la llave del bar, llamó a la taxista desde el fijo y se marchó a la estación de madrugada, con su cartera y su pasaporte, rumbo a Zaragoza y, desde allí, a Lisboa. Pablo no tiene nada que ver (roncaba, y hay vídeo) e Irene solo hizo la pregunta incómoda. El sobre en la cartera de Pablo fue su manera de despedirse. Tres semanas después, a Irene le llega una postal sin remite con una foto del tranvía 28 de Lisboa."}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const nCartas=n=>n===1?'1 carta':n+' cartas';
+
+/* Categorías: el nombre es el mismo que aparece en la columna "categoria" de la hoja */
+const CATS=[
+  {nombre:'Rituales para empezar',mazo:'previa',emoji:'🕯️'},
+  {nombre:'Romper el hielo',mazo:'previa',emoji:'🌶️'},
+  {nombre:'Conexión emocional',mazo:'previa',emoji:'💞'},
+  {nombre:'Subir la temperatura',mazo:'accion',emoji:'🔥'},
+  {nombre:'Fantasías y roleplay',mazo:'accion',emoji:'💭'},
+  {nombre:'Modo sorpresa',mazo:'accion',emoji:'🎲'},
+  {nombre:'Vuestras cartas',mazo:null,emoji:'✍️'}
+];
+const catInfo=n=>CATS.find(c=>c.nombre===n)||{nombre:n,mazo:null,emoji:'✦'};
+const LVC=['','var(--l1)','var(--l2)','var(--l3)'];
+
+/* ---------- almacenamiento ---------- */
+const KCARTAS='noches-deseo-cartas', KCFG='noches-deseo-hoja';
+const leerLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}};
+const escribirLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+let cartas=leerLS(KCARTAS,[]); if(!Array.isArray(cartas))cartas=[];
+let cfg=leerLS(KCFG,null);
+const norm=c=>({id:String(c.id),mazo:c.mazo==='previa'?'previa':'accion',categoria:String(c.categoria||'Vuestras cartas'),nivel:Math.min(3,Math.max(1,+c.nivel||1)),tipo:String(c.tipo||'Reto'),texto:String(c.texto)});
+async function api(accion,extra={}){
+  if(!cfg) throw new Error('Sin conectar');
+  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(Object.assign({clave:cfg.clave,accion},extra))});
+  const j=await r.json();
+  if(!j.ok) throw new Error(j.error||'Error en la hoja');
+  cartas=j.cartas.map(norm); escribirLS(KCARTAS,cartas); return j;
+}
+function aviso(id,txt,ms=3500){$(id).textContent=txt;if(ms)setTimeout(()=>{if($(id).textContent===txt)$(id).textContent='';},ms);}
 
 /* ---------- pestañas ---------- */
 const tabs=[...document.querySelectorAll('.tab')];
@@ -340,43 +276,17 @@ function show(v){
   window.scrollTo(0,0);
 }
 tabs.forEach(t=>t.onclick=()=>show(t.dataset.v));
-const h=(location.hash||'').slice(1); if(['jugar','mias','casos','masaje','plan'].includes(h)) show(h);
-
-/* ---------- vuestras cartas ---------- */
-const KEY='noches-deseo-propias', KCFG='noches-deseo-hoja';
-DATA.categorias.propias={nombre:'Vuestras cartas',mazo:'accion',emoji:'✍️'};
-const leerLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}};
-const escribirLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
-let propias=leerLS(KEY,[]); if(!Array.isArray(propias))propias=[];
-let cfg=leerLS(KCFG,null);
-function guardar(){escribirLS(KEY,propias);}
-const aCarta=c=>({id:String(c.id),cat:'propias',mazo:c.mazo,nivel:+c.nivel,tipo:'Vuestra carta',texto:String(c.texto)});
-async function api(accion,extra={}){
-  if(!cfg) throw new Error('Sin conectar');
-  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify(Object.assign({clave:cfg.clave,accion},extra))});
-  const j=await r.json();
-  if(!j.ok) throw new Error(j.error||'Error en la hoja');
-  propias=j.cartas.map(aCarta); guardar(); return j;
-}
-let fMazo='accion',fNivel=3;
+$('ir-cartas').onclick=()=>{show('cartas');$('conexion').scrollIntoView({behavior:'smooth'});};
 
 /* ---------- juego ---------- */
-let mazo='previa', niveles=new Set([1,2]), pila=[], usadas=0, turno=0, actual=null, pausaVista=false;
-let catsOff=new Set();
-const $=id=>document.getElementById(id);
+let mazo='previa', niveles=new Set([1,2]), pila=[], usadas=0, turno=0, pausaVista=false, catsOff=new Set();
 
 function filtradas(){
-  return DATA.cartas.concat(propias).filter(c=>{
-    const m=c.cat==='propias'?c.mazo:DATA.categorias[c.cat].mazo;
-    const okMazo = mazo==='todo' || m===mazo || (c.cat==='sorpresa' && mazo!=='previa');
-    return okMazo && niveles.has(c.nivel) && !catsOff.has(c.cat);
-  });
+  return cartas.filter(c=>(mazo==='todo'||c.mazo===mazo) && niveles.has(c.nivel) && !catsOff.has(c.categoria));
 }
 function barajar(){
-  pila=filtradas().slice();
+  pila=filtradas();
   for(let i=pila.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pila[i],pila[j]]=[pila[j],pila[i]];}
-  // en mazo Previa, la carta de la palabra de pausa va primero (solo al empezar)
   if(mazo==='previa' && !pausaVista){
     const i=pila.findIndex(c=>c.texto.startsWith('Acordad vuestra palabra de pausa'));
     if(i>0) pila.unshift(pila.splice(i,1)[0]);
@@ -385,9 +295,8 @@ function barajar(){
   usadas=0;
 }
 function pinta(c){
-  const cat=DATA.categorias[c.cat];
-  const lc=['','var(--l1)','var(--l2)','var(--l3)'][c.nivel];
-  $('card').style.setProperty('--lc',lc);
+  const cat=catInfo(c.categoria);
+  $('card').style.setProperty('--lc',LVC[c.nivel]);
   $('c-cat').textContent=cat.emoji+' '+cat.nombre;
   $('c-lvl').innerHTML=[1,2,3].map(n=>`<i class="${n<=c.nivel?'on':''}"></i>`).join('');
   $('c-type').textContent=c.tipo;
@@ -395,43 +304,41 @@ function pinta(c){
   $('c-count').textContent=`${usadas} / ${usadas+pila.length}`;
   $('c-turn').textContent=turno%2===0?'A':'B';
 }
-function siguiente(){
-  if(!pila.length){barajar(); if(!pila.length){vacio();return;}}
-  const card=$('card'); card.classList.add('flip');
-  setTimeout(()=>{actual=pila.shift();usadas++;turno++;pinta(actual);card.classList.remove('flip');},220);
-}
 function vacio(){
   $('c-cat').textContent='';$('c-lvl').innerHTML='';$('c-type').textContent='Sin cartas';
-  $('c-text').textContent='Activa al menos un nivel de intensidad para este mazo.';$('c-count').textContent='';
+  $('c-text').textContent='No hay cartas con este mazo, intensidad y categorías. Activa algún nivel o categoría más.';$('c-count').textContent='';
 }
-document.querySelectorAll('[data-mazo]').forEach(b=>b.onclick=()=>{
-  mazo=b.dataset.mazo;document.querySelectorAll('[data-mazo]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  if(mazo==='accion'){niveles=new Set([2,3]);}
-  if(mazo==='previa'){niveles=new Set([1,2]);}
-  if(mazo==='todo'){niveles=new Set([1,2,3]);}
-  catsOff=new Set();pintaCats();
-  syncLv();barajar();siguiente();
-});
+function siguiente(animar=true){
+  if(!pila.length){barajar(); if(!pila.length){vacio();return;}}
+  const go=()=>{const c=pila.shift();usadas++;turno++;pinta(c);$('card').classList.remove('flip');};
+  if(!animar)return go();
+  $('card').classList.add('flip');setTimeout(go,220);
+}
 function catsDelMazo(){
-  return Object.entries(DATA.categorias).filter(([k,c])=>{
-    if(k==='propias') return propias.length>0;
-    return mazo==='todo' || c.mazo===mazo;
-  });
+  const usadasCat=new Set(cartas.filter(c=>mazo==='todo'||c.mazo===mazo).map(c=>c.categoria));
+  const orden=CATS.map(c=>c.nombre).filter(n=>usadasCat.has(n));
+  usadasCat.forEach(n=>{if(!orden.includes(n))orden.push(n);});
+  return orden;
 }
 function pintaCats(){
   const box=$('cats');
-  box.innerHTML='<div class="lbl">Categorías</div>'+catsDelMazo().map(([k,c])=>
-    `<button class="chip" data-cat="${k}" aria-pressed="${!catsOff.has(k)}" id="cat-${k}">${c.emoji} ${c.nombre}</button>`).join('');
+  box.innerHTML='<div class="lbl">Categorías</div>'+catsDelMazo().map((n,i)=>{const c=catInfo(n);
+    return `<button class="chip" data-cat="${esc(n)}" aria-pressed="${!catsOff.has(n)}" id="cat-${i}">${c.emoji} ${esc(n)}</button>`;}).join('');
   box.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.cat; catsOff.has(k)?catsOff.delete(k):catsOff.add(k);
     b.setAttribute('aria-pressed',!catsOff.has(k)); barajar(); siguiente();
   });
 }
 function syncLv(){document.querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',niveles.has(+x.dataset.lv)));}
+document.querySelectorAll('[data-mazo]').forEach(b=>b.onclick=()=>{
+  mazo=b.dataset.mazo;document.querySelectorAll('[data-mazo]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  niveles=new Set(mazo==='accion'?[2,3]:mazo==='previa'?[1,2]:[1,2,3]);
+  catsOff=new Set();pintaCats();syncLv();barajar();siguiente();
+});
 document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{
   const n=+b.dataset.lv; niveles.has(n)?niveles.delete(n):niveles.add(n); syncLv(); barajar(); siguiente();
 });
-$('next').onclick=siguiente;
+$('next').onclick=()=>siguiente();
 
 let tId=null;
 $('timer').onclick=()=>{
@@ -442,116 +349,87 @@ $('timer').onclick=()=>{
     if(s<=0){clearInterval(tId);tId=null;b.textContent='¡Tiempo!';setTimeout(()=>b.textContent='⏱ 1 min',2500);}},1000);
 };
 
-pintaCats();barajar();actual=pila.shift();usadas=1;pinta(actual);
+function refrescarJuego(){
+  const hay=cartas.length>0;
+  $('sin-cartas').hidden=hay;$('juego').hidden=!hay;
+  if(!hay)return;
+  pintaCats();barajar();siguiente(false);
+}
 
-function pintaPropias(){
-  const nm={previa:'Previa',accion:'Acción'};
-  $('mine').innerHTML=propias.map((c,i)=>`<li><p>${esc(c.texto)}<small>Mazo ${nm[c.mazo]} · Nivel ${c.nivel}</small></p><button class="del" data-del="${i}">Borrar</button></li>`).join('');
-  $('mine-empty').hidden=propias.length>0;
-  pintaCats();
+/* ---------- pestaña Cartas ---------- */
+let fMazo='accion',fNivel=3;
+$('f-cat').innerHTML=CATS.map(c=>`<option value="${esc(c.nombre)}">${c.emoji} ${esc(c.nombre)}</option>`).join('');
+$('f-cat').value='Vuestras cartas';
+const syncFormMazo=()=>{$('f-mazo').hidden=catInfo($('f-cat').value).mazo!==null;};
+$('f-cat').onchange=syncFormMazo;syncFormMazo();
+document.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{fMazo=b.dataset.fm;document.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{fNivel=+b.dataset.fl;document.querySelectorAll('[data-fl]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+
+function pintaLista(){
+  const abiertos=new Set([...document.querySelectorAll('.grp[open]')].map(d=>d.dataset.cat));
+  const grupos=new Map();
+  cartas.forEach((c,i)=>{if(!grupos.has(c.categoria))grupos.set(c.categoria,[]);grupos.get(c.categoria).push([c,i]);});
+  const orden=CATS.map(c=>c.nombre).filter(n=>grupos.has(n)).concat([...grupos.keys()].filter(n=>!CATS.some(c=>c.nombre===n)));
+  $('groups').innerHTML=orden.map(n=>{const cat=catInfo(n),lista=grupos.get(n);
+    return `<details class="grp" data-cat="${esc(n)}" ${abiertos.has(n)?'open':''}><summary><span>${cat.emoji} ${esc(n)}</span><small>${nCartas(lista.length)}</small></summary>
+      <ul class="mine">${lista.map(([c,i])=>`<li><p><span class="lvtag" style="--lc:${LVC[c.nivel]}">N${c.nivel}</span>${esc(c.texto)}<small>${esc(c.tipo)} · Mazo ${c.mazo==='previa'?'Previa':'Acción'}</small></p><button class="del" data-del="${i}">Borrar</button></li>`).join('')}</ul></details>`;}).join('');
+  $('cartas-resumen').textContent=cartas.length
+    ?`${nCartas(cartas.length)} en total, guardadas en tu hoja de Google y ordenadas de menor a mayor nivel.`
+    :'Todavía no hay cartas en este móvil. Conecta tu hoja de Google más abajo.';
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!b.dataset.ok){b.dataset.ok='1';b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Borrar';}},3000);return;}
-    const c=propias[+b.dataset.del];
-    if(cfg){
-      b.disabled=true;b.textContent='Borrando…';
-      try{await api('borrar',{id:c.id});}catch(err){aviso('f-msg','No se pudo borrar: '+err.message);b.disabled=false;b.textContent='Borrar';return;}
-    }else{propias.splice(+b.dataset.del,1);guardar();}
-    pintaPropias();barajar();
+    if(!cfg){aviso('f-msg','Conecta la hoja para poder borrar cartas.',0);return;}
+    b.disabled=true;b.textContent='Borrando…';
+    try{await api('borrar',{id:cartas[+b.dataset.del].id});}catch(err){aviso('f-msg','No se pudo borrar: '+err.message);b.disabled=false;b.textContent='Borrar';return;}
+    pintaLista();refrescarJuego();
   });
 }
-const nCartas=n=>n===1?'1 carta':n+' cartas';
-function aviso(id,txt,ms=3500){$(id).textContent=txt;if(ms)setTimeout(()=>{if($(id).textContent===txt)$(id).textContent='';},ms);}
+$('f-add').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const texto=$('f-text').value.trim(); if(!texto)return;
+  if(!cfg){aviso('f-msg','Conecta la hoja para poder añadir cartas.',0);return;}
+  const categoria=$('f-cat').value, mz=catInfo(categoria).mazo||fMazo;
+  const btn=$('f-add').querySelector('[type=submit]');
+  btn.disabled=true;aviso('f-msg','Guardando en la hoja…',0);
+  try{await api('anadir',{cartas:[{categoria,mazo:mz,nivel:fNivel,tipo:$('f-tipo').value,texto}]});}
+  catch(err){aviso('f-msg','No se pudo guardar: '+err.message+'. Revisa la conexión.',0);btn.disabled=false;return;}
+  btn.disabled=false;$('f-text').value='';pintaLista();refrescarJuego();
+  aviso('f-msg',`Añadida. Ya hay ${nCartas(cartas.length)}.`);
+});
+
+/* ---------- conexión ---------- */
 function pintaConexion(){
-  $('cx-estado').textContent=cfg?'Conectado a tu hoja de Google. Las cartas se guardan allí.':'Sin conectar: las cartas se guardan solo en este móvil.';
+  $('cx-estado').textContent=cfg?'Conectado. Pulsa Actualizar para traer los cambios hechos en la hoja o en el otro móvil.':'Sin conectar. Pega la dirección de tu app web de Apps Script y la clave.';
   $('cx-off').hidden=!cfg;$('cx-sync').hidden=!cfg;
   if(cfg){$('cx-url').value=cfg.url;$('cx-clave').value=cfg.clave;}
 }
 async function sincronizar(msg=true){
-  try{await api('leer');pintaPropias();barajar();if(msg)aviso('cx-msg',`Actualizado: ${nCartas(propias.length)} en la hoja.`);}
+  try{await api('leer');pintaLista();refrescarJuego();if(msg)aviso('cx-msg',`Actualizado: ${nCartas(cartas.length)}.`);}
   catch(err){aviso('cx-msg','No se pudo leer la hoja: '+err.message+'. Se usan las cartas guardadas en este móvil.',0);}
 }
-document.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{fMazo=b.dataset.fm;document.querySelectorAll('[data-fm]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
-document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{fNivel=+b.dataset.fl;document.querySelectorAll('[data-fl]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
-$('f-add').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const t=$('f-text').value.trim(); if(!t)return;
-  const btn=e.submitter||$('f-add').querySelector('[type=submit]');
-  if(cfg){
-    btn.disabled=true;aviso('f-msg','Guardando en la hoja…',0);
-    try{await api('anadir',{cartas:[{mazo:fMazo,nivel:fNivel,texto:t}]});}
-    catch(err){aviso('f-msg','No se pudo guardar: '+err.message+'. Revisa la conexión.',0);btn.disabled=false;return;}
-    btn.disabled=false;
-  }else{
-    propias.push(aCarta({id:'local-'+Date.now(),mazo:fMazo,nivel:fNivel,texto:t}));guardar();
-  }
-  $('f-text').value='';pintaPropias();barajar();
-  aviso('f-msg',`Añadida. Ya tenéis ${propias.length}.`);
-});
 $('cx-ok').onclick=async()=>{
   const url=$('cx-url').value.trim(), clave=$('cx-clave').value.trim();
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)){aviso('cx-msg','La dirección debe ser la de la app web de Apps Script y terminar en /exec.',0);return;}
   if(!clave){aviso('cx-msg','Falta la clave.',0);return;}
-  const locales=propias.filter(c=>c.id.startsWith('local-'));
   const antes=cfg; cfg={url,clave};
   aviso('cx-msg','Conectando…',0);
   try{
     await api('leer');
-    if(locales.length){
-      const ya=new Set(propias.map(c=>c.texto));
-      const subir=locales.filter(c=>!ya.has(c.texto)).map(({mazo,nivel,texto})=>({mazo,nivel,texto}));
-      if(subir.length) await api('anadir',{cartas:subir});
-    }
-    escribirLS(KCFG,cfg);pintaConexion();pintaPropias();barajar();
-    aviso('cx-msg',`Conectado. ${nCartas(propias.length)} en la hoja.`);
+    escribirLS(KCFG,cfg);pintaConexion();pintaLista();refrescarJuego();
+    aviso('cx-msg',`Conectado. ${nCartas(cartas.length)} en la hoja.`);
   }catch(err){cfg=antes;aviso('cx-msg','No se pudo conectar: '+err.message+'. Revisa la dirección y la clave.',0);}
 };
 $('cx-sync').onclick=()=>sincronizar();
 $('cx-off').onclick=()=>{
-  if(!$('cx-off').dataset.ok){$('cx-off').dataset.ok='1';$('cx-off').textContent='¿Desconectar?';setTimeout(()=>{delete $('cx-off').dataset.ok;$('cx-off').textContent='Desconectar';},3000);return;}
+  const b=$('cx-off');
+  if(!b.dataset.ok){b.dataset.ok='1';b.textContent='¿Desconectar?';setTimeout(()=>{delete b.dataset.ok;b.textContent='Desconectar';},3000);return;}
   cfg=null;try{localStorage.removeItem(KCFG);}catch(e){}
-  $('cx-url').value='';$('cx-clave').value='';delete $('cx-off').dataset.ok;$('cx-off').textContent='Desconectar';
-  pintaConexion();aviso('cx-msg','Desconectado. Las cartas de la hoja siguen allí.');
+  $('cx-url').value='';$('cx-clave').value='';delete b.dataset.ok;b.textContent='Desconectar';
+  pintaConexion();aviso('cx-msg','Desconectado. Las cartas siguen en la hoja y en este móvil hasta que vuelvas a conectar.');
 };
 
-/* ---------- casos ---------- */
-$('casos-intro').textContent=CASOS.intro;
-const esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-$('cases').innerHTML=CASOS.casos.map((c,i)=>`
-<details class="case" id="caso${i+1}">
-  <summary>${esc(c.titulo.replace(/^Caso \d · /,''))}<small>Caso ${i+1} · ${c.pistas.length} pistas</small></summary>
-  <div class="case-body">
-    <p>${esc(c.historia)}</p>
-    <h3>Personajes</h3>
-    <ul>${c.personajes.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
-    <h3>Pistas</h3>
-    <ol class="clues" data-i="${i}"></ol>
-    <div class="actions" style="justify-content:flex-start;margin-top:0">
-      <button class="btn" data-clue="${i}">Revelar pista 1</button>
-    </div>
-    <h3>Tenéis que responder</h3>
-    <ul>${c.preguntas.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
-    <div class="confirm" data-sol="${i}">
-      <button class="btn ghost" data-ask="${i}">Ver la solución</button>
-    </div>
-  </div>
-</details>`).join('');
-const revel=CASOS.casos.map(()=>0);
-document.querySelectorAll('[data-clue]').forEach(b=>b.onclick=()=>{
-  const i=+b.dataset.clue,c=CASOS.casos[i];
-  if(revel[i]>=c.pistas.length)return;
-  const li=document.createElement('li');li.textContent=c.pistas[revel[i]++];
-  document.querySelector(`.clues[data-i="${i}"]`).appendChild(li);
-  b.textContent= revel[i]>=c.pistas.length ? 'No quedan pistas' : `Revelar pista ${revel[i]+1}`;
-  if(revel[i]>=c.pistas.length) b.disabled=true, b.classList.add('ghost');
-});
-document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{
-  const i=+b.dataset.ask, box=document.querySelector(`[data-sol="${i}"]`);
-  box.innerHTML=`<span>¿Ya habéis hecho vuestra acusación?</span>
-    <button class="btn" data-yes="${i}">Sí, enseñadla</button><button class="btn ghost" data-no="${i}">Todavía no</button>`;
-  box.querySelector('[data-yes]').onclick=()=>{box.outerHTML=`<div class="solution"><h3 style="margin-top:0">Solución</h3><p>${esc(CASOS.casos[i].solucion)}</p></div>`;};
-  box.querySelector('[data-no]').onclick=()=>{box.innerHTML=`<button class="btn ghost" data-ask="${i}">Ver la solución</button>`;box.querySelector('[data-ask]').onclick=b.onclick;};
-});
-pintaConexion();pintaPropias();if(cfg)sincronizar(false);
+pintaConexion();pintaLista();refrescarJuego();
+if(cfg)sincronizar(false);
 </script>
 </body>
 </html>
